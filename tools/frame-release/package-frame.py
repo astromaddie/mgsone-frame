@@ -21,6 +21,17 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def glibc_floor(path):
+    import re
+    try:
+        text = subprocess.check_output(['readelf', '--version-info', str(path)], text=True,
+                                       env=dict(__import__('os').environ, LC_ALL='C'))
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    v = {tuple(map(int, m.split('.'))) for m in re.findall(r'GLIBC_([0-9.]+)', text)}
+    return 'GLIBC_' + '.'.join(map(str, max(v))) if v else None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('build', type=Path)
@@ -72,9 +83,15 @@ def main():
     (pkg / 'install-mgsone.sh').chmod(0o755)
     (pkg / 'scripts/launch_steam_frame.sh').chmod(0o755)
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-    meta = json.loads((ROOT / 'packaging/alpha.json').read_text())
-    meta.update(version=a.version, platform='linux-aarch64-steam-frame', git_commit=commit,
+    base = json.loads((ROOT / 'packaging/alpha.json').read_text())
+    meta = dict(schema=1, version=a.version, release_tag='v' + a.version,
+                target='Steam Frame (SteamOS, Linux AArch64)',
+                package=stem + '-install.zip', source_commit=commit,
+                upstream_base=base.get('release_tag'), game_data_included=False,
                 runtime_sha256=sha(pkg / 'bin/mgs-runtime'))
+    floor = glibc_floor(pkg / 'bin/mgs-runtime')
+    if floor:
+        meta['glibc_floor'] = floor
     (pkg / 'build-info.json').write_text(json.dumps(meta, indent=2) + '\n')
     files = {p.relative_to(pkg).as_posix(): sha(p) for p in sorted(pkg.rglob('*')) if p.is_file()}
     (pkg / 'package-manifest.json').write_text(json.dumps(dict(schema=1, game_data_included=False, files=files), indent=2) + '\n')

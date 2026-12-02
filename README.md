@@ -24,9 +24,8 @@ autotarget. Tracked-controller aiming and arm IK are disabled.
 
 ## Before You Start
 
-This is an experimental source release. There isn't a ready-to-install
-Steam Frame download in this repository yet. The upstream Windows and x86-64
-Linux packages are separate desktop builds.
+This is experimental. The upstream Windows and x86-64 Linux packages are
+separate desktop builds.
 
 You'll need:
 
@@ -40,6 +39,32 @@ supported.** The executable patches and overlay addresses target v1.0.
 
 No BIOS download is required. Disc images, extracted assets, saves and
 generated game translations stay local and aren't included here.
+
+## Install a Release
+
+The release ZIP has a ready-made ARM64 build. Unzip it and run this on the
+Frame, in a terminal or over SSH:
+
+```sh
+./install-mgsone.sh
+```
+
+From a computer that can SSH to the Frame, use
+`./install-mgsone.sh --frame steamos@frame.local` instead. It adds
+"MGSOne Frame VR" to your library as a normal entry that opens in VR. Steam
+restarts once while it does that.
+
+Add `--discs disc1.cue disc2.cue` to import your two USA v1.0 discs in the
+same go, or import later from the install folder:
+
+```sh
+scripts/launch_steam_frame.sh import '/path/to/disc1.cue' '/path/to/disc2.cue'
+```
+
+`./install-mgsone.sh --uninstall` takes the entry and the install folder away.
+Your disc import, saves and settings stay in
+`~/.local/share/mgs-recomp-frame`, so updating or uninstalling doesn't touch
+them.
 
 ## Build
 
@@ -142,8 +167,9 @@ Changing or removing the checkout doesn't remove this profile.
 
 ## Status and Bug Reports
 
-The latest recorded Frame checks passed **39 VR tests** and **1,373 runtime
-tests**, with **32 optional skips**. Offscreen captures checked cinema depth,
+As of November 2026, the Frame checks on the source passed **39 VR tests** and
+**1,373 runtime tests**, with **32 optional skips**. The release build didn't
+rerun those suites. Offscreen captures checked cinema depth,
 native camera composition and identical images for coincident eyes. These
 checks cover specific scenes and behaviours, not a complete campaign.
 
