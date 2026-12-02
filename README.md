@@ -40,10 +40,11 @@ supported.** The executable patches and overlay addresses target v1.0.
 No BIOS download is required. Disc images, extracted assets, saves and
 generated game translations stay local and aren't included here.
 
-## Install a Release
+## Install
 
-The release ZIP has a ready-made ARM64 build. Unzip it and run this on the
-Frame, in a terminal or over SSH:
+Download the install ZIP from the [latest release](https://github.com/astromaddie/mgsone-frame/releases).
+It has a ready-made ARM64 build. You need your own USA v1.0 discs (SLUS-00594
+and SLUS-00776). Unzip it and run this on the Frame, in a terminal or over SSH:
 
 ```sh
 ./install-mgsone.sh
